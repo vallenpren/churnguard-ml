@@ -1,0 +1,104 @@
+{
+  "trained_at_utc": "2026-12-12T10:10:47.515245+00:00",
+  "dataset": {
+    "total_rows": 5000,
+    "train_rows": 4000,
+    "test_rows": 1000,
+    "churn_rate": 0.2374,
+    "scale_pos_weight": 3.2105,
+    "cv_folds": 5
+  },
+  "selection_criterion": "Stratified 5-Fold CV PR-AUC",
+  "best_model": "XGBoost",
+  "optimal_threshold": 0.6426,
+  "threshold_optimization": {
+    "strategy": "Out-of-fold Precision-Recall curve F1 maximization (recall >= 0.60)",
+    "oof_precision": 0.7166,
+    "oof_recall": 0.7347,
+    "oof_f1": 0.7256
+  },
+  "best_model_test_at_optimal_threshold": {
+    "precision": 0.6971,
+    "recall": 0.7089,
+    "f1": 0.7029,
+    "roc_auc": 0.9184,
+    "pr_auc": 0.8122,
+    "confusion_matrix": {
+      "tn": 690,
+      "fp": 73,
+      "fn": 69,
+      "tp": 168
+    }
+  },
+  "models": {
+    "Logistic Regression": {
+      "cv_metrics": {
+        "precision": 0.5869,
+        "recall": 0.82,
+        "f1": 0.6841,
+        "roc_auc": 0.9078,
+        "pr_auc": 0.7906
+      },
+      "cv_std": {
+        "precision": 0.0139,
+        "recall": 0.03,
+        "f1": 0.0194,
+        "roc_auc": 0.0106,
+        "pr_auc": 0.011
+      },
+      "test_metrics": {
+        "precision": 0.6274,
+        "recall": 0.8312,
+        "f1": 0.7151,
+        "roc_auc": 0.9213,
+        "pr_auc": 0.8103
+      }
+    },
+    "Random Forest": {
+      "cv_metrics": {
+        "precision": 0.6772,
+        "recall": 0.7568,
+        "f1": 0.7145,
+        "roc_auc": 0.9073,
+        "pr_auc": 0.7965
+      },
+      "cv_std": {
+        "precision": 0.02,
+        "recall": 0.0143,
+        "f1": 0.0099,
+        "roc_auc": 0.008,
+        "pr_auc": 0.0163
+      },
+      "test_metrics": {
+        "precision": 0.6567,
+        "recall": 0.7426,
+        "f1": 0.697,
+        "roc_auc": 0.9137,
+        "pr_auc": 0.8005
+      }
+    },
+    "XGBoost": {
+      "cv_metrics": {
+        "precision": 0.6133,
+        "recall": 0.8147,
+        "f1": 0.6995,
+        "roc_auc": 0.9127,
+        "pr_auc": 0.8067
+      },
+      "cv_std": {
+        "precision": 0.0137,
+        "recall": 0.0201,
+        "f1": 0.0077,
+        "roc_auc": 0.0094,
+        "pr_auc": 0.0137
+      },
+      "test_metrics": {
+        "precision": 0.6328,
+        "recall": 0.8143,
+        "f1": 0.7122,
+        "roc_auc": 0.9184,
+        "pr_auc": 0.8122
+      }
+    }
+  }
+}
