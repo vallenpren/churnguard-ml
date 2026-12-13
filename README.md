@@ -1,8 +1,8 @@
 # churnguard-ml
 
-Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. Proyek ini mencakup pipeline training untuk data *imbalanced*, penjelasan prediksi di level pelanggan dengan SHAP, backend REST API (FastAPI), dan dashboard Streamlit.
+Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. Proyek ini mencakup pipeline training untuk data *imbalanced*, penjelasan prediksi di level pelanggan dengan SHAP, backend REST API (FastAPI), dan dashboard interaktif (Streamlit + Plotly).
 
-> **Status:** Work in progress — ML pipeline, SHAP inference, dan FastAPI REST API + integration test sudah berjalan. Tahap berikutnya: frontend dashboard (Streamlit + Plotly).
+> **Status:** Work in progress — ML pipeline, FastAPI backend, dan Streamlit dashboard sudah berjalan lokal. Tahap terakhir: containerization (Docker Compose) & GitHub Actions CI.
 
 ## Progress
 
@@ -11,7 +11,7 @@ Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. 
 - [x] EDA notebook & training pipeline (Logistic Regression, Random Forest, XGBoost + threshold tuning)
 - [x] Inference module dengan SHAP explainability & mapping aksi retensi
 - [x] REST API (FastAPI + Pydantic v2) & API integration tests
-- [ ] Frontend dashboard (Streamlit + Plotly)
+- [x] Frontend dashboard (Streamlit + Plotly, Light Mode Bento Grid)
 - [ ] Dockerfile, Docker Compose, dan GitHub Actions CI
 
 ## Hasil Evaluasi Model
@@ -40,13 +40,14 @@ Threshold dioptimalkan lewat *out-of-fold* Precision-Recall curve pada data lati
 - **Optimal Threshold:** `0.6426` (OOF Precision `0.7166`, OOF Recall `0.7347`, OOF F1 `0.7256`)
 - **Test Set @ `0.6426`:** Precision `0.6971` (+6,43% vs 0.50), Recall `0.7089`, F1 `0.7029`, ROC-AUC `0.9184`, PR-AUC `0.8122` (`TP = 168`, `FP = 73`, `FN = 69`, `TN = 690`)
 
-## API Endpoints & Contoh Request (`curl`)
+## Fitur Dashboard (`frontend/app.py`)
 
-Endpoint yang tersedia di FastAPI (`api/main.py`):
-- `GET /health` — status API & model aktif
-- `GET /metrics` — metrik evaluasi model dari `models/metrics.json`
-- `POST /predict` — prediksi pelanggan tunggal + top 3 faktor SHAP + aksi retensi
-- `POST /predict-batch` — prediksi massal array pelanggan + ringkasan tiap `risk_tier`
+Antarmuka Streamlit terhubung ke FastAPI melalui environment variable `API_URL` (default `http://localhost:8000`) dengan 3 tab utama:
+1. **Simulasi Pelanggan** — input profil pelanggan 2 kolom, probabilitas churn, badge *Risk Tier*, grafik bar horizontal SHAP (Plotly), dan kartu rekomendasi aksi retensi.
+2. **Prediksi Massal (Batch CSV)** — unduh template CSV, unggah batch pelanggan, ringkasan KPI *risk tier*, tabel filterable, dan ekspor hasil ke CSV.
+3. **Evaluasi Model** — ringkasan komparasi 3 model, metrik CV/Test, grafik perbandingan Plotly, dan threshold optimal aktif dari `GET /metrics`.
+
+## Contoh Request API (`curl`)
 
 ### Health check
 ```bash
@@ -102,7 +103,7 @@ curl -X POST http://localhost:8000/predict-batch \
   }'
 ```
 
-## Cara Menjalankan (Sampai Tahap 3)
+## Cara Menjalankan Secara Lokal (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -113,11 +114,16 @@ pip install -r requirements.txt
 python -m src.generate_data
 python -m src.train
 
-# 2. Jalankan seluruh unit & API tests
+# 2. Jalankan unit & API tests
 pytest tests/ -v
 
-# 3. Jalankan FastAPI server
+# 3. Jalankan FastAPI backend (Terminal 1)
 uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+# 4. Jalankan Streamlit dashboard (Terminal 2)
+streamlit run frontend/app.py --server.port 8501 --theme.base light --theme.primaryColor "#2563EB" --theme.backgroundColor "#F8FAFC" --theme.secondaryBackgroundColor "#FFFFFF" --theme.textColor "#0F172A"
 ```
 
-Swagger UI tersedia di `http://localhost:8000/docs`.
+Akses setelah berjalan:
+- Dashboard Streamlit: `http://localhost:8501`
+- Swagger API Docs: `http://localhost:8000/docs`
