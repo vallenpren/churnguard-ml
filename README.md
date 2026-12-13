@@ -1,8 +1,8 @@
 # churnguard-ml
 
-Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. Target akhirnya meliputi pipeline training untuk data *imbalanced*, penjelasan prediksi di level pelanggan dengan SHAP, backend FastAPI, dan dashboard Streamlit.
+Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. Proyek ini mencakup pipeline training untuk data *imbalanced*, penjelasan prediksi di level pelanggan dengan SHAP, backend REST API (FastAPI), dan dashboard Streamlit.
 
-> **Status:** Work in progress — pipeline training, evaluasi model, EDA notebook, dan SHAP inference sudah selesai. Tahap berikutnya: REST API (FastAPI).
+> **Status:** Work in progress — ML pipeline, SHAP inference, dan FastAPI REST API + integration test sudah berjalan. Tahap berikutnya: frontend dashboard (Streamlit + Plotly).
 
 ## Progress
 
@@ -10,7 +10,7 @@ Customer churn prediction & retention engine untuk bisnis langganan/e-commerce. 
 - [x] Custom `FeatureEngineer` & `ColumnTransformer` preprocessing + unit test
 - [x] EDA notebook & training pipeline (Logistic Regression, Random Forest, XGBoost + threshold tuning)
 - [x] Inference module dengan SHAP explainability & mapping aksi retensi
-- [ ] REST API (FastAPI + Pydantic v2) & API test
+- [x] REST API (FastAPI + Pydantic v2) & API integration tests
 - [ ] Frontend dashboard (Streamlit + Plotly)
 - [ ] Dockerfile, Docker Compose, dan GitHub Actions CI
 
@@ -40,19 +40,84 @@ Threshold dioptimalkan lewat *out-of-fold* Precision-Recall curve pada data lati
 - **Optimal Threshold:** `0.6426` (OOF Precision `0.7166`, OOF Recall `0.7347`, OOF F1 `0.7256`)
 - **Test Set @ `0.6426`:** Precision `0.6971` (+6,43% vs 0.50), Recall `0.7089`, F1 `0.7029`, ROC-AUC `0.9184`, PR-AUC `0.8122` (`TP = 168`, `FP = 73`, `FN = 69`, `TN = 690`)
 
-## Cara Coba (Sampai Tahap 2)
+## API Endpoints & Contoh Request (`curl`)
+
+Endpoint yang tersedia di FastAPI (`api/main.py`):
+- `GET /health` — status API & model aktif
+- `GET /metrics` — metrik evaluasi model dari `models/metrics.json`
+- `POST /predict` — prediksi pelanggan tunggal + top 3 faktor SHAP + aksi retensi
+- `POST /predict-batch` — prediksi massal array pelanggan + ringkasan tiap `risk_tier`
+
+### Health check
+```bash
+curl -X GET http://localhost:8000/health
+```
+
+### Single prediction (`POST /predict`)
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenure_months": 5,
+    "monthly_charges": 112.5,
+    "total_charges": 562.5,
+    "contract_type": "Month-to-month",
+    "payment_method": "Manual transfer",
+    "support_tickets": 5,
+    "login_freq_last_30d": 3,
+    "days_since_last_activity": 28,
+    "has_discount": 0
+  }'
+```
+
+### Batch prediction (`POST /predict-batch`)
+```bash
+curl -X POST http://localhost:8000/predict-batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customers": [
+      {
+        "tenure_months": 3,
+        "monthly_charges": 124.5,
+        "total_charges": 373.5,
+        "contract_type": "Month-to-month",
+        "payment_method": "Manual transfer",
+        "support_tickets": 7,
+        "login_freq_last_30d": 1,
+        "days_since_last_activity": 42,
+        "has_discount": 0
+      },
+      {
+        "tenure_months": 58,
+        "monthly_charges": 54.0,
+        "total_charges": 3020.0,
+        "contract_type": "Two year",
+        "payment_method": "Auto-debit",
+        "support_tickets": 0,
+        "login_freq_last_30d": 25,
+        "days_since_last_activity": 1,
+        "has_discount": 1
+      }
+    ]
+  }'
+```
+
+## Cara Menjalankan (Sampai Tahap 3)
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 1. Generate dataset mentah
+# 1. Generate data & latih model
 python -m src.generate_data
-
-# 2. Latih 3 kandidat model & simpan pipeline terbaik
 python -m src.train
 
-# 3. Jalankan unit test preprocessing
-pytest tests/test_preprocess.py -v
+# 2. Jalankan seluruh unit & API tests
+pytest tests/ -v
+
+# 3. Jalankan FastAPI server
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+
+Swagger UI tersedia di `http://localhost:8000/docs`.
